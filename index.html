@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Theory test practice</title>
+<meta name="claude:search" content="A revision app for the UK car driving theory test. It counts down to the test date, has short lessons, small daily practice sets with hints and second tries, and mock tests up to the full 50 questions, and keeps a running score by topic and overall. Bright cartoon road scenes, one for each topic, with a motorway sign countdown and a friendly red learner car. Also known as a driving theory quiz or Highway Code revision tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0057b8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Theory test">
+<link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10202c;--soft:#4a5a66;--line:#d3dbe0;--field:#eef3f5;--blue:#0057b8;--link:#0057b8;--yel:#ffd200;--good:#0b7a3e;--bad:#9a4a00;--sky1:#8fd0f0;--sky2:#e2f4fb;--h1:#a9cf9a;--h2:#6fae62;--h3:#3f8a45}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1722;--ink:#eaf2f7;--soft:#a9bac6;--line:#2b3d4b;--field:#142533;--blue:#0a5dbb;--link:#7fb8ff;--good:#4fcf87;--bad:#ffb673;--sky1:#07111d;--sky2:#1d3b57;--h1:#1b3a3a;--h2:#14302c;--h3:#0e241f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1722;--ink:#eaf2f7;--soft:#a9bac6;--line:#2b3d4b;--field:#142533;--blue:#0a5dbb;--link:#7fb8ff;--good:#4fcf87;--bad:#ffb673;--sky1:#07111d;--sky2:#1d3b57;--h1:#1b3a3a;--h2:#14302c;--h3:#0e241f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.08;font-weight:800}h2{font-size:25px;line-height:1.15;font-weight:800}h3{font-size:18px;font-weight:800}
+.wrap{max-width:900px;margin:auto;padding:26px 16px}
+.soft{color:var(--soft)}.sm{font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:9px;border:2px solid var(--line);background:var(--bg);padding:10px 18px;font-weight:600}
+button.go{background:var(--yel);border-color:var(--yel);color:#10202c;font-weight:800}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.txt{border:0;background:none;color:var(--link);padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #10202c}
+input,textarea{font-size:16px;border:2px solid var(--line);border-radius:9px;background:var(--bg);padding:10px 12px;min-height:48px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.gap{display:grid;gap:14px}
+button,a{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
+nav{position:fixed;padding-bottom:env(safe-area-inset-bottom,0px)!important;inset:auto 0 0;background:var(--blue);display:grid;grid-template-columns:repeat(4,1fr);z-index:5;padding:0 max(0px,calc(50vw - 300px))}
+nav button{background:none;border:0;border-radius:0;color:#fff;font-size:15px;min-height:62px;padding:6px 2px;border-top:5px solid transparent}
+nav button[aria-current=page]{border-top-color:var(--yel);font-weight:800}
+/* roadside scene */
+.scene{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden;padding:34px 16px 104px}
+.scene>svg{position:absolute;inset:auto 0 0;width:100%;height:210px}
+.sign{position:relative;max-width:430px;margin:auto;background:#0057b8;color:#fff;border-radius:16px;padding:7px;box-shadow:0 10px 0 -4px #0003}
+.sign::before,.sign::after{content:"";position:absolute;top:100%;width:12px;height:90px;background:linear-gradient(90deg,#d5dce0,#7d8a92)}
+.sign::before{left:20%}.sign::after{right:20%}
+.sign>div{border:3px solid #fff;border-radius:11px;padding:16px 18px 14px;display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center}
+.sign h1{font-size:25px;grid-column:1/-1}
+.sign .n{font-size:clamp(78px,24vw,112px);line-height:.95;font-weight:800;padding-top:12px}.sign .n small{font-size:27px;margin-left:8px}
+.bars{display:flex;gap:7px;height:78px}.bars i{width:11px;background:#fff;transform:skewY(-38deg);height:62px;margin-top:8px}
+.sign p{grid-column:1/-1;font-weight:600}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;position:relative}.meter i{display:block;height:100%;background:var(--blue);border-radius:7px}
+.meter.pass::after{content:"";position:absolute;left:86%;top:0;bottom:0;width:3px;background:var(--ink)}
+.field{background:var(--field)}
+.big{font-size:42px;font-weight:800;line-height:1}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:20px}
+.list{list-style:none;margin:0;padding:0}.list li{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}.list .meter{grid-column:1/-1}
+.tag{font-weight:800;font-size:15px}.g{color:var(--good)}.b{color:var(--bad)}
+.opts{display:grid;gap:11px}.opts button{text-align:left;font-weight:400;display:grid;grid-template-columns:30px 1fr;gap:8px;padding:13px 14px;align-items:start}.opts b{font-weight:800}
+.opts .on{border-color:var(--blue);background:var(--field);box-shadow:inset 0 0 0 1px var(--blue)}
+.opts .right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good);opacity:1}.opts .wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad);opacity:1}
+.opts .right::after,.opts .wrong::after{grid-column:2;font-weight:800;font-size:15px}.opts .right::after{content:"Correct answer";color:var(--good)}.opts .wrong::after{content:"Your answer";color:var(--bad)}
+.pic{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;display:grid;place-items:center}.pic svg{width:170px;height:156px}.pic text,.mini text,.scn text{font-family:Overpass,Arial,sans-serif;font-weight:800;text-anchor:middle}
+.pic img{width:170px;height:156px;object-fit:contain}.mini img{width:74px;height:68px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}.mini svg{width:74px;height:68px}
+.why{background:var(--field);border-radius:12px;padding:15px 16px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.clock{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px}.grid button{padding:0;position:relative}.grid .done{background:var(--blue);border-color:var(--blue);color:#fff}.grid .flag::after{content:"";position:absolute;right:4px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--yel);border:2px solid #10202c}.grid .cur{outline:3px solid var(--ink);outline-offset:1px}
+.scn{display:block;width:100%;height:100%}.banner{aspect-ratio:32/14;max-width:400px;border-radius:14px;overflow:hidden}.lesson{aspect-ratio:32/15;max-width:620px;border-radius:16px;overflow:hidden}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;list-style:none;margin:8px 0 0;padding:0}.tiles li{background:var(--field);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.tiles .scn{height:96px}.tiles .in{padding:11px 12px 12px;display:grid;gap:8px;flex:1;align-content:space-between}.tiles h3{font-size:17px;line-height:1.2}.tiles button{padding:8px 6px;font-size:15px;min-height:44px}.tiles .two2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.badges{display:flex;flex-wrap:wrap;gap:12px;list-style:none;margin:0;padding:0}.badges li{width:62px;height:62px;border-radius:50%;overflow:hidden;border:4px solid var(--line)}.badges .scn{filter:grayscale(1);opacity:.4}.badges .won{border-color:var(--yel)}.badges .won .scn{filter:none;opacity:1}
+.said{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:8px}.buddy{width:64px}.said h3{font-size:21px}
+.party{position:relative;height:clamp(150px,38vw,240px);border-radius:16px;overflow:hidden;background:linear-gradient(#8fd0f0,#e2f4fb)}.party>svg:first-child{position:absolute;inset:0;width:100%;height:100%}.party .buddy{position:absolute;left:50%;bottom:9%;width:clamp(96px,24vw,150px);transform:translateX(-50%)}.party i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px}
+.drive{transition:transform .9s}
+@media(prefers-reduced-motion:no-preference){.buddy.happy{animation:hop .5s 2}.party .buddy{animation:hop2 .6s 3}.party i{animation:fall 2.6s ease-in both}
+@keyframes hop{50%{transform:translateY(-7px)}}@keyframes hop2{50%{transform:translate(-50%,-14px)}}@keyframes fall{to{transform:translateY(290px) rotate(520deg)}}}
+@media(prefers-reduced-motion:reduce){.drive{transition:none}.party i{top:auto;bottom:calc(20% + var(--n)*1%)}}
+a.btn{display:inline-flex;align-items:center;min-height:48px;border-radius:9px;background:var(--blue);color:#fff;font-weight:600;padding:10px 18px;text-decoration:none}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 34px;list-style:none;margin:0;padding:0}.tally li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0}.tally b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.live{display:flex;flex-wrap:wrap;gap:4px 20px}.hook{border-left:0;background:var(--yel);color:#10202c;border-radius:9px;padding:12px 15px;font-weight:600}
+.opts .gone{opacity:.3;text-decoration:line-through}select{font:inherit;font-size:16px;color:inherit;border:2px solid var(--line);border-radius:9px;background:var(--bg);padding:10px 12px;min-height:48px;width:100%}[hidden]{display:none!important}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:10px;padding:13px 16px;z-index:9}
+.busy nav{display:none}.busy{padding-bottom:20px}
+@media(min-width:760px){.scene{padding-top:46px}.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}}
+</style></head><body>
+<main id="app"><p class="wrap">Loading your practice…</p></main>
+<nav id="nav" aria-label="Sections"></nav>
+<div id="msg" role="status" hidden></div>
+<script src="questions.js"></script><script src="signs.js"></script><script src="lessons.js"></script><script src="whynot.js"></script><script src="scenes.js"></script>
+<script>
+{
+// The same files run as a Claude artifact and as a plain web page (GitHub Pages). On the web page,
+// progress travels in links: #report=… opens a report, #save=… brings saved answers to a new device.
+const SITE=/(^|\.)github\.io$|^localhost$/.test(location.hostname),APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,HOME=location.origin+location.pathname;
+const DEFAULT_DATE='2027-01-30',PASS=43,MOCK_SECS=57*60,A='abcdefghijklmn';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('tt1.'+k))??d}catch{return d}};
+const keep=(k,v)=>{try{localStorage.setItem('tt1.'+k,JSON.stringify(v))}catch{}};
+const Q={};BANK.forEach(t=>t.qs.forEach((q,i)=>Q[t.key+i.toString(36)]={id:t.key+i.toString(36),t:t.key,q:q[0],o:q.slice(1,5),why:q[5],no:WHYNOT[t.key]?.[i]||[],sign:q[6]}));
+const IDS=Object.keys(Q),topic=k=>BANK.find(t=>t.key===k);
+const day=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+const okDate=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+'T12:00'));
+const okS=s=>s&&['p','m','h'].includes(s.k)&&s.t>1.6e12&&s.t<4e12&&s.s>=0&&typeof s.a==='string'&&(s.k==='h'?/^\d\d?$/.test(s.a)&&+s.a<=75:/^([a-n][0-9a-z][0-3xh])+$/.test(s.a));
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// Saved state: finished sessions, settings, a followed report and the session in progress
+let sess=load('sessions',[]).filter(okS),set=load('settings',{date:DEFAULT_DATE,reset:0,u:0}),follow=load('follow',null),act=load('active',null);
+// Older open sessions kept answers by question; they are now kept by place in the session
+if(act&&!act.v){act.ans=Object.fromEntries(act.ids.map((q,i)=>[i,act.ans[q]]).filter(x=>x[1]!==undefined));act.flag=Object.fromEntries(act.ids.map((q,i)=>[i,!!act.flag[q]]));act.exam=act.timed=act.k==='m';act.v=2}
+let view='home',arg=null,seeing='me',store=null,tick=0;
+const prune=()=>{const m=new Map();sess.forEach(s=>s.t>(set.reset||0)&&m.set(s.t,s));sess=[...m.values()].sort((a,b)=>a.t-b.t)};prune();
+let chain=Promise.resolve();
+const goal=()=>[5,10,20].includes(set.goal)?set.goal:10;
+const push=(id,v)=>{if(store)chain=chain.then(()=>v?store.doc(id).set(v):store.doc(id).delete()).catch(()=>{})};
+const addS=s=>{sess.push(s);prune();keep('sessions',sess);mark();push('s-'+s.t.toString(36),s)};
+const saveSet=o=>{set={...set,...o,u:Date.now()};keep('settings',set);push('settings',set)};
+// c: chosen answer, x = not answered, h = right with a hint. dup: a second try in the same session, which never changes the score
+const parts=s=>{const seen=new Set();return(s.a.match(/.{3}/g)||[]).map(x=>{const id=x.slice(0,2),dup=seen.has(id);seen.add(id);return{id,c:x[2],ok:x[2]==='0',dup}}).filter(x=>Q[x.id])};
+const score=s=>s.k==='h'?+s.a:parts(s).filter(x=>x.ok&&!x.dup).length;
+
+function stats(list){
+  const first={},kept={},last={},when={},hist={},byDay={};let n=0,ok=0;
+  for(const s of list){if(s.k==='h')continue;for(const x of parts(s)){if(x.c==='x')continue;byDay[day(s.t)]=(byDay[day(s.t)]||0)+1;when[x.id]=s.t;first[x.id]??=day(s.t);if(!x.dup)kept[x.id]=x.ok&&day(s.t)>first[x.id];
+    if(x.dup||x.c==='h'){const right=x.ok||x.c==='h';last[x.id]=right?Math.max(0,Math.min(1,last[x.id]??0)):-1;if(x.dup&&last[x.id]>0)last[x.id]=0;if(x.dup)continue}
+    else last[x.id]=x.ok?Math.min(3,Math.max(0,last[x.id]??0)+1):-1;
+    if(x.c==='h')continue;n++;ok+=x.ok;(hist[x.id[0]]??=[]).push(x.ok)}}
+  const topics=BANK.map(t=>{const all=hist[t.key]||[],h=all.slice(-15),p=h.length?Math.round(100*h.filter(Boolean).length/h.length):0;
+    return{key:t.key,name:t.name,n:all.length,ok:all.filter(Boolean).length,p,level:h.length<5?0:p<70?1:p<86?2:3}});
+  const mocks=list.filter(s=>s.k==='m'),haz=list.filter(s=>s.k==='h');
+  let streak=0;const d=new Date();d.setHours(12);if(!byDay[day(d)])d.setDate(d.getDate()-1);while(byDay[day(d)]){streak++;d.setDate(d.getDate()-1)}
+  return{n,ok,first,kept,last,when,topics,mocks,haz,streak,today:byDay[day(Date.now())]||0,wrong:IDS.filter(i=>last[i]===-1||last[i]===0),known:IDS.filter(i=>kept[i]).length,seen:Object.keys(last).length,weak:topics.filter(t=>t.level===1||t.level===2).sort((a,b)=>a.p-b.p)};
+}
+const liveStats=()=>stats(act&&act.k==='p'&&!act.exam&&Object.keys(act.ans).length?[...sess,{k:'p',t:Date.now(),s:0,a:tokens(act)}]:sess);
+const tally=st=>`<ul class="tally">${st.topics.map(t=>`<li><span>${t.name}</span><b>${t.n?`${t.ok} / ${t.n}`:'<span class="soft">Not started</span>'}</b></li>`).join('')}</ul>`;
+const LV=[['Not enough answers yet','soft'],['Keep practising','b'],['Nearly there',''],['On track','g']];
+const daysLeft=()=>Math.round((new Date(set.date+'T12:00')-new Date().setHours(12,0,0,0))/864e5);
+const nice=(t,o)=>new Date(t).toLocaleDateString('en-GB',o||{day:'numeric',month:'short'});
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+
+function pick(kind,key,size){
+  const st=stats(sess);
+  if(kind==='m'||kind==='e'){const seen={};st.mocks.forEach(s=>parts(s).forEach(x=>seen[x.id]=(seen[x.id]||0)+1));
+    const cmp=(a,b)=>(seen[a]||0)-(seen[b]||0),pool=shuffle(BANK.map(t=>shuffle(IDS.filter(i=>i[0]===t.key)).sort(cmp))),out=[];
+    for(let r=0;out.length<size&&r<3;r++)for(const p of pool)if(out.length<size)out.push(p.shift());
+    return shuffle(out.concat(shuffle(pool.flat()).sort(cmp).slice(0,size-out.length)))}
+  if(kind==='x')return shuffle([...st.wrong]).slice(0,10);
+  // Spaced repeats: a question you got right comes back after 1, 3 and then 7 days
+  const lv=Object.fromEntries(st.topics.map(t=>[t.key,[1.2,2.5,1.6,.8][t.level]]));
+  const w=i=>{const l=st.last[i];return(l===undefined?2:l===-1?5:l===0?4:(Date.now()-st.when[i])/864e5>=[1,3,7][l-1]-.4?3:.12)*(key?1:lv[i[0]])};
+  return IDS.filter(i=>!key||i[0]===key).map(i=>[Math.random()**(1/w(i)),i]).sort((a,b)=>b[0]-a[0]).slice(0,size).map(x=>x[1]);
+}
+function start(kind,key,size){
+  size=+size||(kind==='m'?50:kind==='d'?goal():10);const ids=pick(kind,key,size);if(!ids.length)return;const exam=kind==='m'||kind==='e';
+  act={v:2,k:kind==='m'?'m':'p',exam,timed:kind==='m',label:kind==='m'?'Mock test':kind==='e'?`Mini mock, ${size} questions`:kind==='x'?'Questions to revisit':key?topic(key).name:'Mixed practice',t:Date.now(),i:0,ids,ord:ids.map(()=>shuffle([0,1,2,3])),ans:{},flag:{}};
+  keep('active',act);go('quiz');
+}
+const tokens=a=>a.ids.map((q,i)=>a.ans[i]===undefined?(a.exam?q+'x':''):q+a.ans[i]).join('');
+function finish(){
+  const a=act;if(!a)return;act=null;keep('active',null);
+  if(!Object.keys(a.ans).length&&a.k!=='m')return go('practise');
+  const s={k:a.k,t:Date.now(),s:Math.min(a.timed?MOCK_SECS:86400,Math.round((Date.now()-a.t)/1000)),a:tokens(a)};
+  addS(s);seeing='me';go('result',s.t);
+}
+
+// Progress code: plain letters, digits, dots and semicolons so that chat apps leave it alone
+const encode=(cap=1e9)=>{let out=[],len=0;for(const x of [...sess].reverse()){const c=[x.k,x.t.toString(36),x.s.toString(36),x.a].join('.');if(len+c.length>cap&&out.length)break;len+=c.length;out.unshift(c)}return'TT1;'+set.date.replace(/-/g,'')+';'+out.concat('end').join(';')};
+function decode(txt){
+  const l=/#(?:report|save)=(TT1[-a-z0-9.]+)/.exec(txt);if(l)txt=l[1].replace(/-/g,';');
+  const m=/TT1((?:;[a-z0-9.]+)+)/.exec(txt);if(!m)return{err:'No progress code found. Paste the whole message.'};
+  const p=m[1].slice(1).split(';');if(p.pop()!=='end')return{err:'The code looks cut short. Copy the whole message and try again.'};
+  const d=p.shift().replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
+  const list=p.map(x=>{const[k,t,s,a]=x.split('.');return{k,t:parseInt(t,36),s:parseInt(s,36),a}}).filter(okS);
+  return okDate(d)?{date:d,list,at:Date.now()}:{err:'That code could not be read.'};
+}
+const asLink=(kind,code)=>HOME+'#'+kind+'='+code.replace(/;/g,'-');
+const summary=cap=>{const s=stats(sess),m=s.mocks.at(-1);return[`Theory test practice: ${s.ok} right out of ${s.n}, ${s.today} answered today.`,m?`Last mock: ${score(m)}/50 (pass is 43).`:'',s.weak.length?`Working on: ${s.weak.slice(0,3).map(t=>t.name).join(', ')}.`:'',...(SITE?['Full report: '+asLink('report',encode(cap||6000))]:['Progress code:',encode(cap)])].filter(Boolean).join('\n')};
+// WhatsApp gets the newest sessions only, to keep the message short. The report adds them to what it already has.
+const sendBtn=()=>sess.length?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(summary(1800))}">Send progress on WhatsApp</a>`:'';
+const canTalk='speechSynthesis'in window,hush=()=>{if(canTalk)speechSynthesis.cancel()};
+const talk=t=>{hush();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;speechSynthesis.speak(u)};
+const talkBtn=canTalk?'<button id="talk">Read aloud</button>':'';
+
+const receive=r=>{const m=new Map([...(follow?.list||[]),...r.list].map(x=>[x.t,x]));r.list=[...m.values()].sort((a,b)=>a.t-b.t);follow=r;keep('follow',r);push('follow',r);seeing='them'};
+// In Safari the address always holds the saved answers, so an icon added to the Home Screen starts with them
+function mark(){if(SITE&&!APP)try{history.replaceState(null,'',sess.length?asLink('save',encode(6000)):HOME)}catch{}}
+const V={};
+const SCENE=()=>`<svg viewBox="0 0 900 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 92Q150 30 320 84T640 62T900 90V210H0Z" fill="var(--h1)"/><path d="M0 128Q210 72 430 122T900 112V210H0Z" fill="var(--h2)"/><path d="M0 158Q260 128 480 152T900 146V210H0Z" fill="var(--h3)"/><path d="M0 178H900V210H0Z" fill="#46525a"/><path d="M0 181H900" stroke="#fff" stroke-width="2"/><path d="M0 197H900" stroke="#fff" stroke-width="3" stroke-dasharray="34 26"/><g id="hcar" class="drive">${learnerCar(0,0,.92)}</g></svg>`;
+V.home=()=>{
+  const d=daysLeft(),s=stats(sess),wk=Math.max(0,Math.floor(d/7)),lastM=s.mocks.at(-1),old=!lastM||Date.now()-lastM.t>6*864e5;
+  const weak=s.weak[0];
+  const G=goal(),[head,sub]=d<0?['The test date has passed','Set a new date under Progress, or keep practising.']:d===0?['Good luck today','Take your photocard provisional licence. A quick warm-up is enough now.']:s.n===0?['Start with 5 questions','No clock and no pressure. If you are stuck, tap for a hint. Anything you miss comes back for a second try.']:s.today<G?[`${G-s.today} more to reach today’s ${G}`,weak?`Today’s mix has a little extra ${weak.name.toLowerCase()}, plus questions that are due another look.`:'Today’s mix has new questions, plus some that are due another look.']:old?[`You have done today’s ${G}`,'If you feel ready, try a mini mock. It is 10 questions with no clock.']:[`You have done today’s ${G}`,'That is enough. A short session every day helps you remember more than one long one.'];
+  return `<section class="scene">${SCENE()}<div class="sign"><div><h1>Theory test</h1><div class="n">${Math.max(0,d)}<small>${d===1?'day':'days'}</small></div><div class="bars" role="img" aria-label="${pl(wk,'full week')} to go">${'<i></i>'.repeat(Math.min(wk,7))}</div><p>${nice(set.date+'T12:00',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${wk&&wk<8?`<br><span class="sm">One bar for each full week left</span>`:''}</p></div></div></section>
+  <section class="wrap gap">${s.today?`<p class="soft sm">The car drives across as you reach today’s goal.</p>`:''}${act?`<div class="why row"><p style="flex:1 1 200px"><b>${esc(act.label)}</b> is still open.</p><button class="pri" data-go="quiz">Carry on</button></div>`:''}
+  <h2>${head}</h2><p>${sub}</p><div class="meter" role="img" aria-label="${s.today} of ${G} answered today"><i style="width:${Math.min(100,s.today/G*100)}%"></i></div>
+  <p class="soft sm">${s.today} answered today${s.streak>1?`, ${s.streak} days in a row`:''}</p>
+  ${SITE&&!APP&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'<p class="why"><b>Keep it on your Home Screen.</b> In Safari, tap Share, then “Add to Home Screen”. It opens like an app, and your scores are safer there.</p>':''}
+  ${s.known?`<p class="hook">It’s sticking: you got ${pl(s.known,'question')} right again on a later day.</p>`:s.n?'<p class="soft sm">Forgetting is a normal part of learning. Seeing a question again after a gap is what makes it stick.</p>':''}
+  <div class="row">${s.n&&G!==5?`<button class="go" data-start="d">Practise ${G} questions</button><button data-start="d" data-n="5">Just 5</button>`:'<button class="go" data-start="d" data-n="5">Practise 5 questions</button>'}<button data-go="practise">Learn a topic</button></div></section>
+  <section class="field"><div class="wrap gap"><h2>Your running score</h2><div class="facts"><div><p class="big">${s.ok}<span class="sm"> / ${s.n}</span></p><p>right overall${s.n?`, ${Math.round(s.ok/s.n*100)}%`:''}</p></div><div><p class="big">${s.known}<span class="sm"> / ${IDS.length}</span></p><p>remembered from an earlier day</p></div></div>${tally(s)}</div></section>
+  <section class="wrap gap"><h2>${(w=>w?`${pl(w,'topic badge')} earned`:'Earn a badge for each topic')(s.topics.filter(t=>t.level===3).length)}</h2><p>Get a topic to “On track” and its badge lights up.</p><ul class="badges">${s.topics.map(t=>`<li class="${t.level===3?'won':''}" title="${t.name}" aria-label="${t.name}: ${t.level===3?'earned':'not yet'}">${scene(t.key)}</li>`).join('')}</ul></section>
+  <section><div class="wrap gap"><h2>What you need to pass</h2><div class="facts"><div><p class="big">43<span class="sm"> / 50</span></p><p>Multiple choice, in 57 minutes</p></div><div><p class="big">44<span class="sm"> / 75</span></p><p>Hazard perception, over 14 video clips</p></div></div><p>You must pass both parts. This app covers the questions. Practise the clips with <a style="color:var(--link)" href="https://www.gov.uk/take-practice-theory-test">the official GOV.UK practice</a>, then log your scores under Progress.</p><p class="soft sm">Independent revision app, not a DVSA product. The questions are original and based on The Highway Code. Contains public sector information licensed under the <a style="color:var(--link)" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Traffic sign images © Crown copyright.</p></div></section>`;
+};
+V.practise=()=>{const s=stats(sess);return `<section class="wrap gap"><h1>Learn and practise</h1><p>Learn gives you five short cards, then five questions. In practice you see the reason after each answer.</p><div class="row"><button class="go" data-start="d">Mixed practice, ${goal()} questions</button><button data-start="x" ${s.wrong.length?'':'disabled'}>${s.wrong.length?`Revisit ${pl(s.wrong.length,'question')}`:'Nothing to revisit'}</button></div>
+  <ul class="tiles">${s.topics.map(t=>`<li>${scene(t.key)}<div class="in"><div><h3>${t.name}</h3><p class="sm ${LV[t.level][1]}">${t.n?`${t.ok} / ${t.n} right<br>${LV[t.level][0]}`:'Not started'}</p></div><div class="two2"><button data-learn="${t.key}" aria-label="Learn ${t.name}">Learn</button><button data-start="t" data-key="${t.key}" aria-label="Practise ${t.name}">Practise</button></div></div></li>`).join('')}</ul></section>`};
+V.learn=()=>{const t=topic(arg.key),L=LESSONS[arg.key],c=L[arg.i],end=arg.i+1===L.length;return `<section class="wrap gap"><div class="top"><button class="txt" data-go="practise">Back to topics</button><span>${arg.i+1} of ${L.length}</span></div><div class="meter"><i style="width:${(arg.i+1)/L.length*100}%"></i></div>${c[3]?`<div class="pic">${SIGNS[c[3]]}</div>`:`<div class="lesson">${scene(arg.key)}</div>`}<p class="soft sm">${t.name}</p><h1 id="qh" tabindex="-1" style="outline:0">${c[0]}</h1><p style="font-size:20px">${c[1]}</p>${c[2]?`<p class="hook">Remember it: ${c[2]}</p>`:''}<div class="row">${arg.i?'<button id="lprev">Back</button>':''}${talkBtn}${end?`<button class="go" style="flex:1" data-start="t" data-n="5" data-key="${arg.key}">Try 5 questions</button>`:'<button class="go" id="lnext" style="flex:1">Next card</button>'}</div></section>`};
+V.mock=()=>{const s=stats(sess);return `<section class="wrap gap"><h1>Mock tests</h1><p>Work up to the full test one step at a time. You can flag questions and go back to them. The answers come at the end.</p>
+  <ul class="list"><li><div><h3>Mini mock, 10 questions</h3><p class="sm soft">No clock. Aim for 9.</p></div><button data-start="e" data-n="10">Start</button></li><li><div><h3>Half mock, 25 questions</h3><p class="sm soft">No clock. Aim for 22.</p></div><button data-start="e" data-n="25">Start</button></li><li><div><h3>Full mock, 50 questions</h3><p class="sm soft">57 minutes, like the real test. You need 43. Tap the clock to hide it.</p></div><button class="go" data-start="m">Start</button></li></ul><p class="soft sm">In a full mock, the clock keeps running if you leave. In the real test, three questions are about a short video. This mock uses standard questions instead.</p></section>${s.mocks.length?`<section class="field"><div class="wrap"><h2>Your full mocks</h2>${mockList(s)}</div></section>`:''}`};
+const mockList=s=>`<ul class="list" style="margin-top:12px">${s.mocks.slice(-8).reverse().map(m=>{const n=score(m);return `<li><div><b>${n} / 50</b> <span class="tag ${n>=PASS?'g':'b'}">${n>=PASS?'Pass':'Not yet'}</span><p class="sm soft">${nice(m.t)}, ${Math.max(1,Math.round(m.s/60))} min</p></div><button data-result="${m.t}">Review</button><div class="meter pass" role="img" aria-label="${n} of 50, pass mark 43"><i style="width:${n*2}%"></i></div></li>`}).join('')}</ul><p class="sm soft">The dark line marks the pass mark, 43.</p>`;
+V.progress=()=>{
+  const f=seeing==='them'&&follow,list=f?follow.list:sess,s=stats(list),ms=s.mocks.slice(-3).map(score),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length*10)/10:null,hz=s.haz.at(-1);
+  const head=avg===null?(s.n?'Take a mock to see if you would pass':'No answers yet'):avg>=46?'Passing with room to spare':avg>=PASS?'Passing. Keep going for a safer margin':`${pl(Math.ceil(PASS-avg),'mark')} away from a pass`;
+  const order=[...s.topics].sort((a,b)=>(a.level?0:1)-(b.level?0:1)||a.p-b.p);
+  return `<section class="wrap gap">${follow?`<div class="row" role="group" aria-label="Whose progress"><button data-see="me" class="${f?'':'pri'}" aria-pressed="${!f}">This device</button><button data-see="them" class="${f?'pri':''}" aria-pressed="${!!f}">Shared with me</button></div>`:''}
+  <h1>${head}</h1>${f?`<p class="soft sm">From a message opened on ${nice(follow.at)}. Ask for a new one to see newer results.</p>`:''}
+  <p>${avg===null?'Mock tests give the best guide.':`Based on ${ms.length===1?'the only mock':`the average of the last ${ms.length} mocks`}: ${avg} out of 50. The pass mark is 43.`}</p>
+  <div class="facts"><div><p class="big">${s.ok}<span class="sm"> / ${s.n}</span></p><p>right overall${s.n?`, ${Math.round(s.ok/s.n*100)}%`:''}</p></div><div><p class="big">${s.known}<span class="sm"> / ${IDS.length}</span></p><p>remembered from an earlier day</p></div><div><p class="big">${s.seen}<span class="sm"> / ${IDS.length}</span></p><p>of the questions seen</p></div><div><p class="big">${s.streak}</p><p>${s.streak===1?'day':'days'} in a row</p></div></div></section>
+  <section class="field"><div class="wrap"><h2>${s.weak.length?'Work on these first':'Topics'}</h2><p class="soft sm" style="margin:6px 0 12px">Weakest first, from the last 15 answers in each topic. Aim for the line at 86%, which matches the pass mark.</p><ul class="list">${order.map(t=>`<li><div><h3>${t.name}</h3><p class="sm ${LV[t.level][1]}">${t.n?`${t.ok} / ${t.n} right. `:''}${LV[t.level][0]}${t.level?`, ${t.p}% lately`:''}</p></div>${f?'<span></span>':`<button data-start="t" data-key="${t.key}" aria-label="Practise ${t.name}">Practise</button>`}<div class="meter pass"><i style="width:${t.level?t.p:0}%"></i></div></li>`).join('')}</ul></div></section>
+  ${s.mocks.length?`<section class="wrap"><h2>Mock tests</h2>${mockList(s)}</section>`:''}
+  <section class="wrap gap"><h2>Hazard perception</h2><p>${hz?`Latest score: <b>${score(hz)} / 75</b> on ${nice(hz.t)}. <span class="tag ${score(hz)>=44?'g':'b'}">${score(hz)>=44?'Above the pass mark of 44':`${44-score(hz)} below the pass mark of 44`}</span>`:'No scores logged. The pass mark is 44 out of 75.'}</p>${s.haz.length>1?`<p class="sm soft">Earlier: ${s.haz.slice(-7,-1).map(score).reverse().join(', ')}</p>`:''}
+  ${f?'':`<form id="hzf" class="row"><label for="hz" style="flex:1 1 180px">Score from a clip practice (0 to 75)<input id="hz" type="number" inputmode="numeric" min="0" max="75" required></label><button style="align-self:end">Log score</button></form>`}</section>
+  <section class="field"><div class="wrap two"><div class="gap" style="align-content:start"><h2>Share progress</h2><p>${SITE?'Send a short summary with a link. Whoever gets it taps the link to see the full report.':'Send a short summary and a code. Whoever gets it can paste it here to see the full report.'}</p><div class="row">${sendBtn()}<button id="copy">Copy everything</button></div><textarea id="out" readonly hidden rows="4" aria-label="Progress message"></textarea></div>
+  <div class="gap" style="align-content:start"><h2>Open a shared report</h2><label for="code">Paste the message here. New results are added to the report you already have.</label><textarea id="code" rows="3"></textarea><div class="row"><button class="pri" id="open">View report</button><button id="restore">Restore to this device</button></div><p class="sm soft">Restore moves your own progress to a new phone.</p></div></div></section>
+  <section class="wrap gap"><h2>Settings</h2><label for="goal">Questions a day<select id="goal">${[5,10,20].map(n=>`<option ${n===goal()?'selected':''}>${n}</option>`).join('')}</select></label><label for="date">Test date<input id="date" type="date" value="${set.date}"></label><p class="sm soft">${store?'Progress is saved to your account and follows you between devices where you are signed in.':'Progress is saved in this browser only. Clearing browser data removes it, so use Copy everything now and then as a backup.'}</p><div class="row"><button class="txt" id="wipe">Clear all progress</button><span id="sure" class="row" hidden><b>This cannot be undone.</b><button id="wipe2">Clear it</button><button id="wipe3">Keep it</button></span></div></section>`;
+};
+const optHTML=(q,ord,c,reveal,hint)=>ord.map((o,i)=>`<button data-opt="${o}" ${reveal||hint?.includes(o)?'disabled':''} aria-pressed="${c===o}" class="${reveal?(o===0?'right':c===o?'wrong':''):c===o?'on':hint?.includes(o)?'gone':''}"><b>${'ABCD'[i]}</b><span>${esc(q.o[o])}</span></button>`).join('');
+const ruleOf=id=>RULES[id]?` <span class="soft">Highway Code rule ${RULES[id]}.</span>`:'';
+V.quiz=()=>{
+  if(!act)return V.practise();const m=act.exam,I=act.i,id=act.ids[I],q=Q[id],c=act.ans[I],n=act.ids.length,done=Object.keys(act.ans).length,rev=!m&&c!==undefined,good=c===0||c==='h',again=!m&&act.ids.indexOf(id)<I;
+  if(m&&act.over)return `<section class="wrap gap"><h1>${done===n?`All ${n} answered`:`${done} of ${n} answered`}</h1><p>Tap a number to go back to it. Flagged questions have a yellow dot.</p>${gridHTML()}<div class="row"><button class="go" id="hand">Finish and mark it</button><button id="back">Back to the questions</button></div></section>`;
+  const prior=m?null:stats(sess),back=c===0&&!again&&prior?.first[id]&&prior.first[id]<day(Date.now())&&prior.when[id],st=m?null:liveStats(),tp=st?.topics.find(t=>t.key===q.t);
+  return `<section class="wrap gap"><div class="top"><button class="txt" id="quit">${m?'Leave':'Stop'}</button><span>${I+1} of ${n}</span>${act.timed?`<button class="txt clock" id="clock" aria-label="Show or hide the clock"></button>`:'<span></span>'}</div>
+  <div class="meter"><i style="width:${(m?done:I+(rev?1:0))/n*100}%"></i></div>${m?'':`<p class="soft sm live"><span>${tp.name}: <b>${tp.ok} / ${tp.n}</b></span><span>Overall: <b>${st.ok} / ${st.n}</b></span></p>`}
+  ${again?'<p class="hook">Second try. This one doesn’t change your score.</p>':''}
+  ${q.sign||rev?'':`<div class="banner">${scene(q.t)}</div>`}<h2 id="qh" tabindex="-1" style="outline:0">${esc(q.q)}</h2>${q.sign?`<div class="pic" role="img" aria-label="Road sign or signal for this question">${SIGNS[q.sign]}</div>`:''}
+  <div class="opts">${optHTML(q,act.ord[I],c==='h'?0:c,rev,act.hint?.[I])}</div>
+  ${rev?`<div class="why" role="status"><div class="said">${buddy(good?'happy':'think')}<h3 class="${good?'g':'b'}">${c==='h'?'Right, with a hint':good?'That’s right':again?'Not yet. It will come back another day.':'Not yet. You’ll get a second try.'}</h3></div>${good?'':`<p><b>Why not “${esc(q.o[c])}”?</b> ${esc(q.no[c-1]||'')}</p><p style="margin-top:9px"><b>Why it’s “${esc(q.o[0])}”:</b> `}${good?'<p>':''}${esc(q.why)}${ruleOf(id)}</p>${good&&back?`<p style="margin-top:9px"><b>${prior.last[id]>0?`You remembered this from ${nice(back)}.`:`You missed this on ${nice(back)}. Now you’ve got it.`}</b></p>`:''}<details style="margin-top:9px"><summary style="cursor:pointer;min-height:44px;padding-top:9px;font-weight:600">${good?'Why the others are wrong':'What about the other two?'}</summary>${[1,2,3].filter(o=>o!==c).map(o=>`<p style="margin-top:7px"><b>${esc(q.o[o])}:</b> ${esc(q.no[o-1]||'')}</p>`).join('')}</details></div>`:''}
+  ${m?`<div class="row"><button id="prev" ${I?'':'disabled'}>Back</button><button id="flag" aria-pressed="${!!act.flag[I]}">${act.flag[I]?'Remove flag':'Flag'}</button>${talkBtn}<button class="pri" id="next" style="flex:1">${I+1<n?'Next':'Review answers'}</button></div><button class="txt" id="all">See all questions</button>`:`<div class="row">${rev?`<button class="go" id="next" style="flex:1">${I+1<n?'Next question':'See how you did'}</button>`:act.hint?.[I]?'':'<button id="hint">Give me a hint</button>'}${talkBtn}</div>`}</section>`;
+};
+const gridHTML=()=>`<div class="grid">${act.ids.map((i,n)=>`<button data-jump="${n}" class="${act.ans[n]!==undefined?'done':''} ${act.flag[n]?'flag':''} ${n===act.i?'cur':''}" aria-label="Question ${n+1}${act.ans[n]!==undefined?', answered':', not answered'}${act.flag[n]?', flagged':''}">${n+1}</button>`).join('')}</div>`;
+V.result=()=>{
+  const list=seeing==='them'&&follow?follow.list:sess,s=list.find(x=>x.t===arg);if(!s)return V.progress();
+  const p=parts(s).filter(x=>!x.dup),n=score(s),m=s.k==='m',bad=p.filter(x=>!x.ok&&x.c!=='h'),hinted=p.filter(x=>x.c==='h').length,ok=n>=PASS,by={};p.forEach(x=>{const b=by[x.id[0]]??=[0,0];b[1]++;b[0]+=x.ok});
+  const st=stats(list),best=Object.entries(by).filter(([,b])=>b[0]===b[1]).map(([k])=>topic(k).name);
+  const won=seeing==='me'&&Date.now()-s.t<6e4,party=n/p.length>=.7;
+  return `<section class="wrap gap">${won?`<div class="party">${SCENE().replace(/<g id="hcar[\s\S]*<\/g>(?=<\/svg>)/,'')}${party?Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;--n:${(i*23)%70};animation-delay:${(i*13)%9/10}s;background:${['#ffd200','#e23a4b','#0057b8','#2aa37a','#ff7a1a'][i%5]}"></i>`).join(''):''}${buddy('happy')}</div>`:''}<h1>${m?(ok?`Pass: ${n} out of 50`:`${n} out of 50. ${pl(PASS-n,'mark')} from a pass`):`${n} out of ${p.length} right`}</h1><p>${best.length?`All correct on ${best.slice(0,3).join(', ').toLowerCase()}. `:''}${hinted?`${pl(hinted,'more')} with a hint. `.replace('mores','more'):''}${m?`You used ${Math.max(1,Math.round(s.s/60))} of 57 minutes.`:bad.length?'The ones you missed will come back on another day, when you are more likely to remember them.':'Nothing missed.'}</p><div class="meter ${m?'pass':''}"><i style="width:${n/p.length*100}%"></i></div>
+  <p>Running score: <b>${st.ok} / ${st.n}</b> right overall, <b>${st.known}</b> remembered from an earlier day.</p>
+  <div class="row"><button class="go" data-go="home">Done</button>${seeing==='me'?`<button data-start="d" data-n="5">5 more</button>${sendBtn()}`:''}</div></section>
+  ${m?`<section class="field"><div class="wrap"><h2>By topic</h2><ul class="list" style="margin-top:10px">${Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([k,b])=>`<li><span>${topic(k).name}</span><b class="${b[0]===b[1]?'g':''}">${b[0]} / ${b[1]}</b></li>`).join('')}</ul></div></section>`:''}
+  ${bad.length?`<section class="wrap"><h2>Go over these</h2><ul class="list" style="margin-top:10px">${bad.map(x=>{const q=Q[x.id];return `<li><div class="gap" style="gap:5px;grid-column:1/-1">${q.sign?`<div class="mini">${SIGNS[q.sign]}</div>`:''}<h3>${esc(q.q)}</h3><p class="b">${x.c==='x'?'Not answered':'You chose: '+esc(q.o[x.c])}</p>${q.no[x.c-1]?`<p class="sm">${esc(q.no[x.c-1])}</p>`:''}<p class="g"><b>${esc(q.o[0])}</b></p><p class="sm">${esc(q.why)}${ruleOf(x.id)}</p></div></li>`}).join('')}</ul></section>`:''}`;
+};
+const TABS=[['home','Today'],['practise','Practise'],['mock','Mock test'],['progress','Progress']];
+let carAt=0;
+// Moves the car along the road by today's progress. The visible part of the scene depends on the screen width.
+const drive=()=>{const c=$('#hcar'),b=$('.scene')?.clientWidth;if(!c||!b)return;const k=Math.max(b/900,1),vis=b/k,x0=450-vis/2,s=stats(sess),t=Math.min(1,s.today/goal()),to=x0+8+t*(vis-104),set=x=>c.style.transform=`translate(${x}px,187px)`;c.style.transition='none';set(x0+8+carAt*(vis-104));requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition='';set(to);carAt=t}))};
+addEventListener('resize',()=>view==='home'&&drive());
+function draw(top){
+  clearInterval(tick);if(top)hush();const h=V[view]();const y=scrollY;
+  document.body.classList.toggle('busy',view==='quiz'&&!!act);app.innerHTML=h;
+  $('#nav').innerHTML=TABS.map(([k,n])=>`<button data-go="${k}" ${k===view?'aria-current="page"':''}>${n}</button>`).join('');
+  scrollTo(0,top?0:y);if(view==='home')drive();
+  if(view==='quiz'&&act?.timed){const f=()=>{const l=Math.max(0,MOCK_SECS-Math.floor((Date.now()-act.t)/1000)),c=$('#clock');if(c)c.textContent=act.noclock?'Show clock':Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(!l){clearInterval(tick);say('Time is up. Here is your result.');finish()}};tick=setInterval(f,1000);f()}
+}
+function go(v,a=null){view=v;arg=a;if(TABS.some(t=>t[0]===v)&&location.hash!=='#'+v&&!SITE)try{history.replaceState(null,'','#'+v)}catch{}draw(true)}
+let mt;const say=t=>{const m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,3500)};
+const answer=o=>{const I=act.i;if(!act.exam&&act.ans[I]!==undefined||act.hint?.[I]?.includes(o))return;const id=act.ids[I];
+  act.ans[I]=o===0&&act.hint?.[I]?'h':o;
+  if(!act.exam&&o!==0&&act.ids.indexOf(id)===I){act.ids.push(id);act.ord.push(shuffle([0,1,2,3]))}
+  hush();keep('active',act);draw();if(!act.exam)$('#next').scrollIntoView({block:'nearest'})};
+const next=()=>{if(act.i+1<act.ids.length)act.i++;else if(!act.exam)return finish();else act.over=true;keep('active',act);draw(true);$('#qh')?.focus({preventScroll:true})};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)return go(d.go);
+  if(d.start){if(act?.exam&&view!=='quiz'){say('Finish your open mock first.');return go('quiz')}if(act)finish();return start(d.start,d.key,d.n)}
+  if(d.learn)return go('learn',{key:d.learn,i:0});
+  if(d.result)return go('result',+d.result);
+  if(d.see){seeing=d.see;return draw()}
+  if(d.opt!==undefined)return answer(+d.opt);
+  if(d.jump){act.i=+d.jump;act.over=false;keep('active',act);return draw(true)}
+  switch(b.id){
+    case'next':return next();
+    case'prev':act.i--;keep('active',act);return draw(true);
+    case'flag':{const i=act.i;act.flag[i]=!act.flag[i];keep('active',act);return draw()}
+    case'all':act.over=true;return draw(true);
+    case'back':act.over=false;return draw(true);
+    case'hand':return finish();
+    case'lnext':case'lprev':arg.i+=b.id==='lnext'?1:-1;draw(true);return $('#qh').focus({preventScroll:true});
+    case'hint':(act.hint??={})[act.i]=shuffle([1,2,3]).slice(0,2);keep('active',act);return draw();
+    case'clock':act.noclock=!act.noclock;keep('active',act);return draw();
+    case'talk':{if(speechSynthesis.speaking)return hush();if(view==='learn'){const c=LESSONS[arg.key][arg.i];return talk([c[0],c[1],c[2]].join('. '))}
+      const q=Q[act.ids[act.i]];return talk(act.ans[act.i]!==undefined&&!act.exam?`${act.ans[act.i]>0?`You chose: ${q.o[act.ans[act.i]]}. ${q.no[act.ans[act.i]-1]||''} `:''}The answer is: ${q.o[0]}. ${q.why}`:q.q+' '+act.ord[act.i].map((o,i)=>act.hint?.[act.i]?.includes(o)?'':'ABCD'[i]+'. '+q.o[o]+'. ').join(''))}
+    case'quit':if(!act.exam)return finish();say(act.timed?'Your mock is saved, but the clock is still running.':'Your mock is saved.');return go('mock');
+    case'copy':{if(!sess.length)return say('Answer some questions first.');const t=summary();try{await navigator.clipboard.writeText(t);say('Copied. Paste it into a message.')}catch{const o=$('#out');o.value=t;o.hidden=false;o.focus();o.select();say('Copy the selected text.')}return}
+    case'open':case'restore':{const r=decode($('#code').value);if(r.err)return say(r.err);
+      if(b.id==='open'){receive(r);draw(true)}
+      else{const have=new Set(sess.map(s=>s.t));saveSet({date:r.date,reset:0});const add=r.list.filter(s=>!have.has(s.t));sess.push(...add);prune();keep('sessions',sess);add.forEach(s=>push('s-'+s.t.toString(36),s));mark();seeing='me';draw(true);say('Progress restored.')}return}
+    case'wipe':$('#sure').hidden=false;return;
+    case'wipe3':$('#sure').hidden=true;return;
+    case'wipe2':sess.forEach(s=>push('s-'+s.t.toString(36),null));act=null;keep('active',null);saveSet({reset:Date.now()});prune();keep('sessions',sess);mark();draw(true);return say('Progress cleared.');
+  }
+});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('#hz').value;if(!/^\d\d?$/.test(v)||+v>75)return say('Enter a score from 0 to 75.');addS({k:'h',t:Date.now(),s:0,a:String(+v)});draw();say('Score logged.')});
+document.addEventListener('change',e=>{if(e.target.id==='date'&&okDate(e.target.value)){saveSet({date:e.target.value});say('Test date saved.')}else if(e.target.id==='goal'){saveSet({goal:+e.target.value});say('Daily goal saved.')}});
+document.addEventListener('keydown',e=>{if(view!=='quiz'||!act||act.over||e.ctrlKey||e.metaKey||e.altKey)return;const i='1234'.indexOf(e.key);if(i>=0)answer(act.ord[act.i][i])});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(TABS.some(t=>t[0]===v)&&v!==view)go(v)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='home')draw()});
+function arrive(){
+  if(!SITE||!/^#(report|save)=/.test(location.hash))return false;const rep=location.hash.startsWith('#report='),r=decode(location.hash);
+  if(r.err){mark();return false}
+  if(rep){receive(r);mark();return true}
+  // Only for an empty browser, or one that already shares some of these answers, so nobody's scores get mixed
+  const have=new Set(sess.map(s=>s.t));if(!sess.length||r.list.some(s=>have.has(s.t))){if(!set.u)set.date=r.date;sess.push(...r.list.filter(s=>!have.has(s.t)));prune();keep('sessions',sess);keep('settings',set)}
+  mark();return false;
+}
+if(SITE)addEventListener('hashchange',()=>{if(arrive())go('progress')});
+const showReport=arrive();mark();
+const h0=location.hash.slice(1);if(act&&act.ids?.every(i=>Q[i]))view='quiz';else{act=null;if(TABS.some(t=>t[0]===h0))view=h0}
+if(showReport)view='progress';
+draw(true);
+
+// Signed-in viewers also get their own private copy, merged with what this browser holds
+(async()=>{
+  const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=db&&user&&await user.id();if(!id)return;
+  const col=db.collection('data/users/'+id);let first=true;
+  col.onSnapshot(snap=>{
+    if(first&&snap.metadata?.fromCache)return;
+    const have=new Set();let chg=false;const mine=new Map(sess.map(s=>[s.t,s]));
+    snap.docs.forEach(d=>{const v=d.data();if(d.id==='settings'){if(v.u>(set.u||0)&&okDate(v.date)){set={date:v.date,reset:+v.reset||0,u:v.u,goal:+v.goal||10};keep('settings',set);chg=true}}
+      else if(d.id==='follow'){if(Array.isArray(v.list)&&v.at>(follow?.at||0)){follow={date:v.date,at:v.at,list:v.list.filter(okS)};keep('follow',follow);chg=true}}
+      else if(okS(v)){have.add(v.t);if(!mine.has(v.t)){sess.push({...v});chg=true}}});
+    if(first){first=false;store=col;prune();sess.filter(s=>!have.has(s.t)).forEach(s=>push('s-'+s.t.toString(36),s));if(set.u&&!snap.docs.some(d=>d.id==='settings'&&d.data().u>=set.u))push('settings',set);chg=true}
+    if(chg){prune();keep('sessions',sess);const typing=document.activeElement?.matches?.('input,textarea');if(view!=='quiz'&&!typing&&!$('#code')?.value)draw()}
+  },()=>{});
+})().catch(()=>{});
+}
+</script><script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
